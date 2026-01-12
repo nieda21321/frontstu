@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.cashbook.mapper.charts.ChartsMapper">
+
+	<!-- 가입자 수 막대 차트 ( 일별 , 월별 ) -->
+	<select id="signUpStats" 
+		parameterType="com.example.cashbook.dto.charts.ChartsDTO" 
+		resultType="com.example.cashbook.dto.charts.ChartsDTO">
+		
+		    SELECT
+		        <choose>
+		            <when test="mode == 'monthly'">
+		            	-- DATE_FORMAT 은 날짜를 문자열로 바꿔줌
+		                DATE_FORMAT(create_at, '%Y-%m') AS userCreateDate
+		            </when>
+		            <otherwise>
+		                DATE_FORMAT(create_at, '%Y-%M-%d')AS userCreateDate
+		            </otherwise>
+		        </choose>,
+		        COUNT(id) AS userCreateDateCnt
+		    FROM users
+		    WHERE 1=1
+		    <if test="startDate != null and startDate != ''">
+		        AND create_at <![CDATA[ >= ]]> #{startDate}
+		    </if>
+		    <if test="lastDate != null and lastDate !=''">
+		        AND create_at <![CDATA[ < ]]> #{lastDate}
+		    </if>
+		    GROUP BY DATE_FORMAT(create_at, '%Y-%m')
+		    ORDER BY DATE_FORMAT(create_at, '%Y-%m') ASC
+		    
+	</select>
+	
+	<!-- 월 재무 통계 막대 차트 (수입, 지출, 순수익)  -->
+	<select id="monthlyFinancialStats" 
+        parameterType="com.example.cashbook.dto.charts.ChartsDTO" 
+        resultType="com.example.cashbook.dto.charts.ChartsDTO">
+	    
+		    SELECT
+		        DATE_FORMAT(b.cash_date, '%Y-%m') AS cashDate,
+		        SUM(CASE 
+		        		WHEN b.kind = '수입' THEN 
+		        		b.money ELSE 0 END) AS incomeMoneySum,
+		        SUM(CASE 
+		        		WHEN b.kind = '지출' THEN b.money 
+		        		ELSE 0 END) AS outgoMoneySum,
+		        SUM(CASE 
+		                WHEN b.kind = '수입' THEN b.money
+		                WHEN b.kind = '지출' THEN -b.money
+		                ELSE 0 END) AS netProfitMoneySum
+		    FROM 
+		    users a,
+		    cash b
+		    WHERE 1=1
+		    	AND a.id = b.user_Id
+		    	AND b.user_id = #{userId}
+		    <if test="startDate != null and startDate != ''">
+			    AND create_at <![CDATA[ >= ]]> #{startDate}
+			</if>
+			<if test="lastDate != null and lastDate !=''">
+			    AND create_at <![CDATA[ < ]]> #{lastDate}
+			</if>
+	    	GROUP BY DATE_FORMAT(b.cash_date, '%Y-%m')
+	    	ORDER BY DATE_FORMAT(b.cash_date, '%Y-%m') ASC
+	    	
+	</select>
+	
+	<!-- hashtag 태그명별 통계 순위 막대 차트 -->
+	<select id="tagNameStats" resultType="com.example.cashbook.dto.charts.ChartsDTO">
+	
+			SELECT
+				c.tag_name AS tagName,
+				count(c.tag_name) AS tagNameCnt
+			FROM
+				users a,
+				cash b,
+				hashtag c
+			WHERE
+				1 = 1
+				AND a.id = b.user_id
+				AND b.id = c.id
+			GROUP BY c.tag_name
+			ORDER BY c.tag_name ASC
+	
+	</select>
+	
+	<!-- hashtag 날짜별 통계 순위 막대 차트 ( 월별, 연도별 ) -->
+	<select id="monthlyHashtagStats" 
+		parameterType="com.example.cashbook.dto.charts.ChartsDTO" 
+		resultType="com.example.cashbook.dto.charts.ChartsDTO">
+		
+			SELECT
+				<choose>
+					<when test="monthly">
+						DATE_FORMAT(b.cash_date, '%Y-%m') AS cashDate,
+					</when>
+					<otherwise>
+						DATE_FORMAT(b.cash_date, '%Y') AS cashDate,
+					</otherwise>
+				</choose>
+				count(c.tag_name) AS tagNameCnt
+			FROM
+				users a,
+				cash b,
+				hashtag c
+			WHERE
+				1 = 1
+				AND a.id = b.user_id
+				AND b.id = c.id
+				AND b.user_id = #{userId}
+			<if test="startDate != null and startDate != ''">
+	    		AND create_at <![CDATA[ >= ]]> #{startDate}
+	    	</if>
+	    	<if test="lastDate != null and lastDate !=''">
+	    		AND create_at <![CDATA[ < ]]> #{lastDate}
+	    	</if>
+	    	<choose>
+	    		<when test="monthly">
+	    			GROUP BY DATE_FORMAT(b.cash_date, '%Y-%m')
+	    			ORDER BY DATE_FORMAT(b.cash_date, '%Y-%m') ASC
+	    		</when>
+	    		<otherwise>
+	    			GROUP BY DATE_FORMAT(b.cash_date, '%Y')
+	    			ORDER BY DATE_FORMAT(b.cash_date, '%Y') ASC
+	    		</otherwise>
+	    	</choose>
+	    	
+	</select>
+	
+	<!-- hashtag 재무 차트 ( 수입, 지출 ) -->
+	<select id="financialHashtagStats" 
+		parameterType="com.example.cashbook.dto.charts.ChartsDTO" 
+		resultType="com.example.cashbook.dto.charts.ChartsDTO">
+		
+			SELECT
+				c.tag_name AS tagName,
+				SUM(CASE 
+					WHEN b.kind = '수입' THEN b.money 
+					ELSE 0 
+					END) AS incomeMoneySum,
+				SUM(CASE 
+					WHEN b.kind = '지출' THEN b.money 
+					ELSE 0 
+					END) AS outgoMoneySum
+			FROM
+				users a,
+				cash b,
+				hashtag c
+			WHERE
+				1 = 1
+				AND a.id = b.user_Id
+				AND b.id = c.id
+				AND b.user_id = #{userId}
+			<if test="startDate != null and startDate != ''">
+	    		AND create_at <![CDATA[ >= ]]> #{startDate}
+	    	</if>
+	    	<if test="lastDate != null and lastDate !=''">
+	    		AND create_at <![CDATA[ < ]]> #{lastDate}
+	    	</if>
+			GROUP BY c.tag_name
+			ORDER BY
+			<choose>
+				<when test="kind == '수입'">
+					incomeMoneySum DESC
+				</when>
+				<otherwise>
+					outgoMoneySum DESC
+				</otherwise>
+			</choose>
+		
+	</select>
+	
+</mapper>

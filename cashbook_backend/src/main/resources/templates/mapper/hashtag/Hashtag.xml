@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.cashbook.mapper.cash.HashtagMapper">
+		
+		<!-- 가계부 상세 정보 조회 ( cashId 값만 가져오기 ) -->
+		
+		<select id="hashInfoDetail" 
+			parameterType="int" 
+			resultType="com.example.cashbook.dto.hashtag.HashtagDTO">
+		
+			SELECT
+				id,
+				tag_name
+			FROM
+				hashtag
+			WHERE
+				id = #{id}
+				
+		</select>
+		
+		<!-- 가계부 등록 -->
+		
+		<insert id="addHashtagData" parameterType="com.example.cashbook.dto.hashtag.HashtagDTO">
+
+			INSERT INTO hashtag (
+				id,
+				tag_name
+			) VALUES (
+				#{id}
+				#{tagName}
+			)
+				
+		</insert>
+		
+		<!-- 가계부 수정 -->
+		
+		<update id="modifyHashtagData" parameterType="com.example.cashbook.dto.hashtag.HashtagDTO">
+		
+			UPDATE
+				hashtag
+			SET
+				tag_name = #{tagName} 
+			WHERE 1=1 
+				AND id = #{id}
+		
+		</update>
+		
+		<!-- 가계부 삭제 ( id 값 ) -->
+		
+		<delete id="deleteHashtagData">
+			
+			DELETE FROM 
+				hashtag
+			WHERE 1=1
+				AND id = #{id}
+				
+		</delete>
+		
+		<!-- 해시태그 등록 카운트 리스트 출력 -->
+		
+		<select id="hashtagCntList" 
+			parameterType="int" 
+			resultType="com.example.cashbook.dto.hashtag.HashtagDTO">
+			
+			SELECT
+				c.tag_name,
+				count(c.tag_name) AS cnt
+			FROM
+				users a,
+				cash b,
+				hashtag c
+			WHERE 1=1
+				AND a.id = b.user_id
+				AND b.id = c.id
+			<if test="mode == 'user'">
+				AND b.user_id = #{userId}
+			</if>
+				GROUP BY c.tag_name
+			ORDER BY count(c.tag_name) DESC
+			
+		</select>
+		
+</mapper>

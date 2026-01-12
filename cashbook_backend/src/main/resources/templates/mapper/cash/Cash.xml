@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.cashbook.mapper.cash.CashMapper">
+
+	<!-- 일별 수입 / 지출 리스트 -->
+	<select id="dailyCashList"
+        parameterType="com.example.cashbook.dto.cash.CashDTO"
+        resultType="com.example.cashbook.dto.cash.CashDTO">
+
+	    SELECT
+	        cash_date,
+	        SUM( CASE 
+	                WHEN kind = '수입' THEN money 
+	                ELSE 0 
+	             END ) AS income,
+	        SUM( CASE 
+	                WHEN kind = '지출' THEN money 
+	                ELSE 0 
+	             END ) AS outgo
+	    FROM cash
+	    WHERE 1=1
+	    	AND user_id = #{userId}
+	    <if test="startDate != null and startDate != ''">
+	    	AND cash_date <![CDATA[ >= ]]> #{startDate}
+	    </if>
+	    <if test="lastDate != null and lastDate !=''">
+	    	AND cash_date <![CDATA[ < ]]> #{lastDate}
+	    </if>
+	    GROUP BY cash_date
+	    ORDER BY cash_date ASC
+
+	</select>
+	
+	<!-- 일별 수입 / 지출 개별 리스트 -->
+	<select id="dailyCashListByKind"
+		parameterType="com.example.cashbook.dto.cash.CashDTO"
+		resultType="com.example.cashbook.dto.cash.CashDTO">
+	
+		SELECT
+			cash_date,
+			SUM(money) AS totalMoney
+		FROM cash
+		WHERE 1=1
+			AND user_id = #{userId}
+		<if test="kind != null and kind != ''">
+			AND kind = #{kind}
+		</if>
+		<if test="startDate != null and startDate != ''">
+	    	AND cash_date <![CDATA[ >= ]]> #{startDate}
+	    </if>
+	    <if test="lastDate != null and lastDate !=''">
+	    	AND cash_date <![CDATA[ < ]]> #{lastDate}
+	    </if>
+	    GROUP BY cash_date
+	    ORDER BY cash_date ASC
+
+	</select>
+	
+	<!-- 일별 가계부 상세 정보 조회 ( id값, searchDate 로 가져오기) -->
+	<select id = "cashInfoDetail" 
+		parameterType="com.example.cashbook.dto.cash.CashDTO" 
+		resultType="com.example.cashbook.dto.cash.CashDTO">
+		
+		SELECT
+			id,
+			user_id,
+			kind,
+			memo,
+			money,
+			cash_date
+		FROM
+			cash
+		WHERE 1=1
+			AND user_id = #{userId}
+			AND cash_date = #{selectDate}
+		
+	</select>
+	
+	
+	<!-- 가계부 등록 ( 수입, 지출 ) -->
+	<insert id="addCashData" 
+		parameterType="com.example.cashbook.dto.cash.CashDTO">
+
+		INSERT INTO cash ( 
+			user_id,
+			kind,
+			memo,
+			money,
+			cash_date 
+		) VALUES (
+			#{userId}, 
+			#{kind}, 
+			#{memo}, 
+			#{money},
+			#{cashDate} 
+		)
+			
+	</insert>
+	
+	<!-- 가계부 수정 ( 사용자 id, id 값 ) -->
+	<update id="modifyCashData" 
+		parameterType="com.example.cashbook.dto.cash.CashDTO">
+	
+		UPDATE
+			cash
+		SET
+			kind = #{kind}, 
+			memo = #{memo}, 
+			money = #{money},
+			cash_date = #{cashDate} 
+		WHERE 1=1 
+			AND id = #{id}
+			AND user_id = #{userId} 
+			
+	</update>
+	
+	<!-- 가계부 삭제 ( 사용자 id, id 값 ) -->
+	<delete id="deleteCashData" 
+		parameterType="com.example.cashbook.dto.cash.CashDTO">
+		
+		DELETE FROM
+			cash
+		WHERE 1 = 1
+			AND id = #{id}
+			AND user_id = #{userId} 
+	
+	</delete>
+	
+</mapper>
