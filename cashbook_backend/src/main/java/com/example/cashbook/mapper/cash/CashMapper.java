@@ -19,7 +19,7 @@ public interface CashMapper {
 	List<CashDTO> dailyCashListByKind(CashDTO cashDTO);
 	
 	// 일별 가계부 상세 정보 조회 ( id값, cashdate 로 가져오기)
-	CashDTO cashInfoDetail(CashDTO cashDTO);
+	List<CashDTO> cashInfoDetail(CashDTO cashDTO);
 	
 	// 가계부 등록 ( 수입, 지출 )
 	boolean addCashData(CashDTO cashDTO);

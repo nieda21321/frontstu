@@ -20,10 +20,10 @@
 	    FROM cash
 	    WHERE 1=1
 	    	AND user_id = #{userId}
-	    <if test="startDate != null and startDate != ''">
+	    <if test="startDate != null">
 	    	AND cash_date <![CDATA[ >= ]]> #{startDate}
 	    </if>
-	    <if test="lastDate != null and lastDate !=''">
+	    <if test="lastDate != null">
 	    	AND cash_date <![CDATA[ < ]]> #{lastDate}
 	    </if>
 	    GROUP BY cash_date
@@ -45,10 +45,10 @@
 		<if test="kind != null and kind != ''">
 			AND kind = #{kind}
 		</if>
-		<if test="startDate != null and startDate != ''">
+		<if test="startDate != null">
 	    	AND cash_date <![CDATA[ >= ]]> #{startDate}
 	    </if>
-	    <if test="lastDate != null and lastDate !=''">
+	    <if test="lastDate != null">
 	    	AND cash_date <![CDATA[ < ]]> #{lastDate}
 	    </if>
 	    GROUP BY cash_date
@@ -79,7 +79,9 @@
 	
 	<!-- 가계부 등록 ( 수입, 지출 ) -->
 	<insert id="addCashData" 
-		parameterType="com.example.cashbook.dto.cash.CashDTO">
+		parameterType="com.example.cashbook.dto.cash.CashDTO"
+		useGeneratedKeys="true"
+        keyProperty="id">
 
 		INSERT INTO cash ( 
 			user_id,

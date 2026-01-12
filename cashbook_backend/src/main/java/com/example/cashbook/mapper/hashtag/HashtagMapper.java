@@ -26,7 +26,7 @@ import com.example.cashbook.dto.hashtag.HashtagDTO;
 public interface HashtagMapper {
 	
 	// 가계부 상세 정보 조회 ( cashId 값만 가져오기 )
-	HashtagDTO hashInfoDetail(Integer id);
+	List<HashtagDTO> hashInfoDetail(Integer id);
 	
 	// 가계부 등록
 	boolean addHashtagData(HashtagDTO hashtagDTO);

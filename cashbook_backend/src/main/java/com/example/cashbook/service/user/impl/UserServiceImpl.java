@@ -1,10 +1,9 @@
 package com.example.cashbook.service.user.impl;
 
 import java.util.List;
-
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import com.example.cashbook.dto.exception.CustomException;
 import com.example.cashbook.dto.exception.ErrorCode;
 import com.example.cashbook.dto.user.User;
@@ -19,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 public class UserServiceImpl implements UserService{
 
 	private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
 
 	// 사용자 조회
 	@Override
@@ -58,13 +58,24 @@ public class UserServiceImpl implements UserService{
 	public Boolean updateUserInfo(User updateUser) {
 		
 		String username = updateUser.getUsername();
-		
-		if ( username != null && !username.isEmpty()) {
-			
-			return userMapper.modifyUserInfo(updateUser);
-		}
-		
-		throw new CustomException(ErrorCode.INVALID_USER);
+	    User currentUser = userMapper.userInfoDetail(username);
+
+	    // 1. 기존 비밀번호 일치 확인 (암호화 비교)
+	    if (passwordEncoder.matches(updateUser.getOldPassword(), currentUser.getPassword())) {
+	        
+	        // 2. 새 비밀번호를 암호화하여 DTO에 다시 세팅
+	        String encryptedNewPw = passwordEncoder.encode(updateUser.getNewPassword());
+	        updateUser.setNewPassword(encryptedNewPw);
+	        
+	        // 3. 쿼리 실행 (단 한 번만 호출!)
+	        boolean isSuccess = userMapper.modifyUserInfo(updateUser);
+	        System.out.println("수정 성공 여부: " + isSuccess);
+	        
+	        return isSuccess;
+	    } 
+	    
+	    // 비밀번호 불일치 시 예외 발생
+	    throw new CustomException(ErrorCode.INVALID_USER);
 	}
 
 	// 회원 탈퇴

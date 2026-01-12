@@ -1,0 +1,6 @@
+.react-calendar { width: 100% !important; border: none !important; font-family: inherit; background: transparent; }
+.react-calendar__tile { height: 100px !important; display: flex; flex-direction: column; align-items: center; padding-top: 10px !important; border-radius: 12px; }
+.react-calendar__tile:hover { background-color: #f3f4f6 !important; }
+.react-calendar__tile--active { background: #eff6ff !important; color: #2563eb !important; font-weight: bold; }
+.react-calendar__navigation button { font-size: 1.2rem; font-weight: bold; padding: 10px; }
+.react-calendar__month-view__days__day--neighboringMonth { opacity: 0.3; }

@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.cashbook.dto.cash.CashDTO;
 import com.example.cashbook.dto.hashtag.HashtagDTO;
 import com.example.cashbook.service.cash.CashService;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,6 +31,7 @@ import lombok.extern.slf4j.Slf4j;
 public class CashController {
 	
 	private final CashService cashService;
+	private final ObjectMapper objectMapper;
 	
 	/**
 	 * 월별 캘린더에 수입/지출 표시
@@ -71,8 +73,11 @@ public class CashController {
 	 */
 	@PostMapping("/addCash")
 	public ResponseEntity<String> addCash(
-			@RequestBody CashDTO cashDTO,
-			@RequestBody HashtagDTO hashtagDTO) {
+			@RequestBody Map<String, Object> params) {
+		
+		// JSON 데이터를 Map으로 받아서 각각 변환
+	    CashDTO cashDTO = objectMapper.convertValue(params.get("cashDTO"), CashDTO.class);
+	    HashtagDTO hashtagDTO = objectMapper.convertValue(params.get("hashtagDTO"), HashtagDTO.class);
 		
 		cashService.registerCashHashtag(cashDTO, hashtagDTO);
 		
@@ -88,8 +93,11 @@ public class CashController {
 	public ResponseEntity<String> edit(
 			@PathVariable Integer id,
 	        @RequestParam Integer userId,
-	        @RequestBody CashDTO updateCashDTO,
-	        @RequestBody HashtagDTO hashtagDTO) {
+	        @RequestBody Map<String, Object> params) {
+		
+		// JSON 데이터를 Map으로 받아서 각각 변환
+	    CashDTO updateCashDTO = objectMapper.convertValue(params.get("cashDTO"), CashDTO.class);
+	    HashtagDTO hashtagDTO = objectMapper.convertValue(params.get("hashtagDTO"), HashtagDTO.class);
 		
 		cashService.updateCashHashtag(updateCashDTO, hashtagDTO, id, userId);
 		

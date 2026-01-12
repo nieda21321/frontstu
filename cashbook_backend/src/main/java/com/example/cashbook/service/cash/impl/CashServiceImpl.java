@@ -147,10 +147,12 @@ public class CashServiceImpl implements CashService{
 			throw new CustomException(ErrorCode.INVALID_USER);
 		}
 		
-		if (selectDate != null && selectDate.isEmpty()) {
+		if (selectDate != null && !selectDate.isEmpty()) {
 			
-			dailyCashHashTagListMap.put("cashInfoDetail", cashMapper.cashInfoDetail(cashDTO));
-			dailyCashHashTagListMap.put("hashInfoDetail", hashtagMapper.hashInfoDetail(id));
+			List<CashDTO> cashDetails = cashMapper.cashInfoDetail(cashDTO);
+			List<HashtagDTO> hashdetails = hashtagMapper.hashInfoDetail(id);
+			dailyCashHashTagListMap.put("cashInfoDetail", cashDetails);
+			dailyCashHashTagListMap.put("hashInfoDetail", hashdetails);
 			
 			return dailyCashHashTagListMap;
 		}
@@ -164,13 +166,20 @@ public class CashServiceImpl implements CashService{
 	@Override
 	public boolean registerCashHashtag(CashDTO cashDTO, HashtagDTO hashtagDTO) {
 		
-		if ( cashMapper.addCashData(cashDTO) && 
-				hashtagMapper.addHashtagData(hashtagDTO) ) {
-			
-			return true;
-		}
-		
-		throw new CustomException(ErrorCode.INVALID_INPUT);
+		// 1. cash 데이터를 먼저 넣습니다. 
+	    // 위 XML 설정 덕분에 실행 후 cashDTO.getId()에 값이 생깁니다.
+	    if (cashMapper.addCashData(cashDTO)) {
+	        
+	        // 2. 생성된 ID를 hashtagDTO에 세팅합니다. (이게 핵심!)
+	        hashtagDTO.setId(cashDTO.getId());
+	        
+	        // 3. 해시태그를 저장합니다. 이제 ID가 null이 아니게 됩니다.
+	        if (hashtagMapper.addHashtagData(hashtagDTO)) {
+	            return true;
+	        }
+	    }
+	    
+	    throw new CustomException(ErrorCode.INVALID_INPUT);
 	}
 	
 	/**

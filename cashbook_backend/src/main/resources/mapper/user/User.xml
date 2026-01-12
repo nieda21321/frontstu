@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.example.cashbook.mapper.user.userMapper">
+<mapper namespace="com.example.cashbook.mapper.user.UserMapper">
 
 	<!-- 사용자 조회 -->
 	<select id="findByUsername" parameterType="string" resultType="com.example.cashbook.dto.user.User" >
@@ -10,14 +10,17 @@
 			username,
 			password,
 			role,
-			createAt 
+			create_at
 		 FROM users 
 		 WHERE username = #{username}
 	
 	</select>
 	
 	<!-- 회원가입 -->
-	<insert id="insertUser" parameterType="com.example.cashbook.dto.user.User">
+	<insert id="insertUser" 
+		parameterType="com.example.cashbook.dto.user.User"
+		useGeneratedKeys="true" 
+	    keyProperty="id">
 	
 		INSERT INTO users (
 			username, 
@@ -32,18 +35,18 @@
 	</insert>
 	
 	<!-- 회원 리스트 조회 -->
-	<select id="userList" resultType="com.example.cashbook.dto.user.User">
+	<select id="searchUserList" resultType="com.example.cashbook.dto.user.User">
 	
 		SELECT
 			id,
 			username,
 			password,
 			role,
-			createAt 
+			create_at 
 		FROM users
 		WHERE 1=1
 		<if test= "searchUserCondition != null and searchUserCondition != ''">
-			AND username = #{username}
+			AND username LIKE CONCAT('%', #{searchUserCondition}, '%')
 		</if>
 	
 	</select>
@@ -58,7 +61,7 @@
 			username,
 			password,
 			role,
-			createAt 
+			create_at 
 		FROM users
 		WHERE username = #{username}
 	
@@ -71,8 +74,7 @@
 		SET
 			password = #{newPassword}
 		WHERE 1=1 
-			AND password = #{oldPassword}
-			AND username = {username}
+			AND username = #{username}
 	
 	</update>
 	

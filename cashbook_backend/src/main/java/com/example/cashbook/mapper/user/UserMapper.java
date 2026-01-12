@@ -14,7 +14,6 @@ public interface UserMapper {
     User findByUsername(String username);
 
     // 회원가입
-    @Options(useGeneratedKeys = true, keyProperty = "id")
     Boolean insertUser(User user);
     
     // 회원 리스트 조회

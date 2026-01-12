@@ -2,6 +2,7 @@ package com.example.cashbook.controller.user;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -52,11 +53,17 @@ public class UserController {
 	// 사용자 정보 수정
 	@PutMapping("/edit/{username}")
 	public ResponseEntity<String> updateUser(
-			@RequestBody User updaetUser) {
+			@RequestBody User updateUser) {
 		
-		userService.updateUserInfo(updaetUser);
-		
-		return ResponseEntity.ok("정보 수정 성공");
+		// 서비스에서 실제 업데이트된 행의 개수를 받아옵니다 (int 또는 boolean)
+	    Boolean isUpdated = userService.updateUserInfo(updateUser);
+	    
+	    if (isUpdated) {
+	        return ResponseEntity.ok("정보 수정 성공");
+	    } else {
+	        // 수정된 행이 0개일 때
+	        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("기존 비밀번호가 일치하지 않습니다.");
+	    }
 	}
 	
 	// 회원 탈퇴

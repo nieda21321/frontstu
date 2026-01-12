@@ -1,27 +1,29 @@
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Signup from './pages/Signup'
 import Login from './pages/Login'
-import Me from './pages/Me'
+import UserList from './pages/UserList'
+import AdminLayout from './layouts/AdminLayout' // 레이아웃 임포트
+import UserDetail from './pages/UserDetail'
+import CashList from './pages/CashList'
 
 function App() {
-
   return (
-    <>
-      <BrowserRouter>
-        <ul>
-          <li><Link to="/">회원가입</Link></li>
-          <li><Link to="/Login">로그인</Link></li>
-          <li><Link to="/Me">인증테스트(/api/me)</Link></li>
-        </ul>
+    <BrowserRouter>
+      <Routes>
+        {/* 1. 레이아웃이 없는 페이지 (Full Page) */}
+        <Route path="/" element={<Login />} />
+        <Route path="/Login" element={<Login />} />
+        <Route path="/Signup" element={<Signup />} />
 
-        <Routes>
-          <Route path="/" element={<Signup />}/>
-          <Route path="/Login" element={<Login />}/>
-          <Route path="/Me" element={<Me />}/>
-        </Routes>
-
-      </BrowserRouter>
-    </>
+        {/* 2. 관리자 레이아웃이 적용되는 페이지 그룹 */}
+        <Route element={<AdminLayout />}>
+          {/* AdminLayout 내부의 <Outlet /> 자리에 아래 페이지들이 갈아끼워집니다. */}
+          <Route path="/users/list" element={<UserList />} />
+          <Route path="/userDetail/:username" element={<UserDetail />} />
+          <Route path="/cash/calendar" element={<CashList />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   )
 }
 
